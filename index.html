@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>Procesal Penal · IVASPE BS62</title>
+    <style>
+        /* === RESET Y FUENTES === */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #eef2f7;
+            padding: 16px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            line-height: 1.5;
+        }
+        .container {
+            max-width: 950px;
+            width: 100%;
+            background: white;
+            border-radius: 36px 36px 28px 28px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            padding: 28px 22px;
+        }
+        /* === CABECERA === */
+        h1 {
+            font-size: 2.1rem;
+            font-weight: 700;
+            color: #0a3144;
+            letter-spacing: -0.5px;
+            margin-bottom: 6px;
+        }
+        .badge {
+            background: linear-gradient(145deg, #0e4b6b, #123e56);
+            color: white;
+            padding: 14px 22px;
+            border-radius: 60px;
+            font-size: 1.25rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-top: 8px;
+            box-shadow: 0 6px 0 #08212e;
+        }
+        .progreso-card {
+            background: #f5faff;
+            padding: 20px;
+            border-radius: 30px;
+            margin: 25px 0 20px;
+            border: 1px solid #cde1ed;
+        }
+        .progreso-header {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            color: #0a3144;
+            margin-bottom: 10px;
+        }
+        .barra-fondo {
+            background: #cfdfeb;
+            height: 16px;
+            border-radius: 40px;
+            overflow: hidden;
+        }
+        .barra-llena {
+            background: #2b7a4b;
+            height: 16px;
+            width: 0%;
+            border-radius: 40px;
+            transition: width 0.35s;
+        }
+        /* === TARJETAS DE PREGUNTA === */
+        .question-box {
+            background: white;
+            border: 1.5px solid #e4ecf1;
+            border-radius: 28px;
+            padding: 24px 22px;
+            margin-bottom: 28px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.02);
+        }
+        .q-header {
+            display: flex;
+            align-items: baseline;
+            margin-bottom: 20px;
+            background: #f0f9ff;
+            padding: 12px 18px;
+            border-radius: 40px;
+        }
+        .q-num {
+            background: #0e4b6b;
+            color: white;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.4rem;
+            margin-right: 18px;
+            flex-shrink: 0;
+        }
+        .q-text {
+            font-weight: 700;
+            font-size: 1.08rem;
+            color: #0a1e2a;
+        }
+        .opciones {
+            margin-left: 12px;
+        }
+        .opcion {
+            display: flex;
+            align-items: baseline;
+            background: #f9fcff;
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            border-radius: 22px;
+            border: 1.5px solid transparent;
+            transition: 0.15s;
+            cursor: pointer;
+        }
+        .opcion:hover {
+            background: #e7f0f9;
+            border-color: #84b3cf;
+        }
+        .opcion.selected {
+            background: #ddeeff;
+            border: 2.2px solid #0e4b6b;
+        }
+        .opcion input[type="radio"] {
+            margin-right: 18px;
+            transform: scale(1.25);
+            accent-color: #0e4b6b;
+            flex-shrink: 0;
+        }
+        .option-text {
+            font-size: 1rem;
+            color: #1e353f;
+            line-height: 1.45;
+        }
+        /* === BOTONES GRANDES TÁCTILES === */
+        .acciones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin: 40px 0 20px;
+        }
+        .btn {
+            border: none;
+            padding: 18px 25px;
+            border-radius: 100px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: white;
+            border: 2px solid transparent;
+            transition: 0.2s;
+            flex: 1 1 200px;
+            cursor: pointer;
+        }
+        .btn-corregir {
+            background: #1f8a5c;
+            color: white;
+            box-shadow: 0 7px 0 #0f5132;
+        }
+        .btn-corregir:active { transform: translateY(4px); box-shadow: 0 3px 0 #0f5132; }
+        .btn-revisar {
+            background: #0e4b6b;
+            color: white;
+            box-shadow: 0 7px 0 #072a3b;
+        }
+        .btn-revisar:active { transform: translateY(4px); box-shadow: 0 3px 0 #072a3b; }
+        .btn-reiniciar {
+            background: #bc3b2b;
+            color: white;
+            box-shadow: 0 7px 0 #75281e;
+        }
+        .btn-reiniciar:active { transform: translateY(4px); box-shadow: 0 3px 0 #75281e; }
+
+        /* === PANEL DE RESULTADOS === */
+        .resultados {
+            background: #fefdf6;
+            border-left: 12px solid #0e4b6b;
+            border-radius: 28px;
+            padding: 28px 22px;
+            margin-top: 30px;
+            display: none;
+        }
+        .puntuacion {
+            background: #0e4b6b;
+            color: white;
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            font-weight: 700;
+        }
+        .puntuacion span {
+            font-size: 3.5rem;
+            line-height: 1;
+        }
+        .review-item {
+            background: white;
+            border-radius: 22px;
+            padding: 22px;
+            margin-top: 20px;
+            border-left: 8px solid;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.02);
+        }
+        .review-correct { border-left-color: #2b7a4b; background: #ebfff1; }
+        .review-incorrect { border-left-color: #c23b2b; background: #ffeceb; }
+        .review-unanswered { border-left-color: #d18a2c; background: #fff5e2; }
+        .correct { color: #1f8a5c; font-weight: 700; }
+        .incorrect { color: #bc3b2b; font-weight: 700; }
+        .unanswered { color: #b36b1e; font-weight: 700; }
+        footer {
+            margin-top: 40px;
+            text-align: center;
+            color: #5e727c;
+            border-top: 1px solid #cbd8e0;
+            padding-top: 20px;
+            font-size: 0.95rem;
+        }
+        /* === MÓVIL EXTRA === */
+        @media (max-width: 550px) {
+            .container { padding: 20px 14px; }
+            .q-num { width: 40px; height: 40px; font-size: 1.25rem; }
+            .opcion { padding: 14px; }
+            .btn { font-size: 1rem; padding: 16px 20px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- CABECERA -->
+    <div style="text-align: center;">
+        <h1>⚖️ IVASPE 62</h1>
+        <div class="badge">PROCESAL PENAL · 25 PREGUNTAS</div>
+    </div>
+
+    <!-- BARRA DE PROGRESO -->
+    <div class="progreso-card">
+        <div class="progreso-header">
+            <span id="respondidas">0</span> / 25 contestadas
+            <span id="porcentaje">0%</span>
+        </div>
+        <div class="barra-fondo">
+            <div class="barra-llena" id="barraProgreso"></div>
+        </div>
+    </div>
+
+    <!-- CONTENEDOR DE PREGUNTAS (se genera con JS) -->
+    <div id="listaPreguntas"></div>
+
+    <!-- BOTONES PRINCIPALES -->
+    <div class="acciones">
+        <button class="btn btn-corregir" id="btnCorregir">✅ CORREGIR</button>
+        <button class="btn btn-revisar" id="btnRevisar">🔍 VER RESPUESTAS</button>
+        <button class="btn btn-reiniciar" id="btnReiniciar">🔄 REINICIAR</button>
+    </div>
+
+    <!-- PANEL DE RESULTADOS Y REVISIÓN -->
+    <div class="resultados" id="panelResultados">
+        <div class="puntuacion">
+            <span id="aciertosNum">0</span>
+            <span style="font-size:1.3rem;">/25</span>
+        </div>
+        <div id="revisionHTML"></div>
+    </div>
+
+    <footer>
+        <p>📘 Procesal Penal · 1er Parcial · Basado en negritas del documento oficial</p>
+    </footer>
+</div>
+
+<script>
+    // -------------------------------------------------------------
+    //  BASE DE DATOS: 25 PREGUNTAS DE PROCESAL PENAL (SEGÚN .docx)
+    //  RESPUESTA CORRECTA = LA QUE APARECE EN NEGRITA EN EL TEXTO
+    // -------------------------------------------------------------
+    const preguntas = [
+        {
+            id: "PP1",
+            texto: "1. Según la CE, el ejercicio de la potestad jurisdiccional en todo tipo de procesos, juzgando y haciendo ejecutar lo juzgado corresponde exclusivamente a:",
+            opciones: [
+                "a) Ministerio Fiscal",
+                "b) Juzgados y Tribunales",
+                "c) Corte Penal",
+                "d) Ninguna es correcta"
+            ],
+            correcta: "b"
+        },
+        {
+            id: "PP2",
+            texto: "2. Según la LeCrim, el atestado policial tiene valor de:",
+            opciones: [
+                "a) Denuncia",
+                "b) Prueba",
+                "c) Querella",
+                "d) Todas son correctas"
+            ],
+            correcta: "a"
+        },
+        {
+            id: "PP3",
+            texto: "3. Entre los órganos jurisdiccionales penales, si atendemos a su competencia, la tienen atribuida para el enjuiciamiento de los delitos cuya pena de distinta naturaleza a la de privación de libertad, no exceda de los 10 años:",
+            opciones: [
+                "a) Los Juzgados de Instrucción",
+                "b) Los Juzgados de Violencia Penitenciaria",
+                "c) Los Juzgados de lo Penal",
+                "d) Ninguna es correcta."
+            ],
+            correcta: "c"
+        },
+        {
+            id: "PP4",
+            texto: "4. Las Audiencias Provinciales, como órgano jurisdiccional penal, atendiendo a su competencia, tienen atribuido el enjuiciamiento de:",
+            opciones: [
+                "a) Delitos castigados con penas privativas de libertad no superior a 5 años, o en caso de que el delito tuviera pena asignada de distinta naturaleza, que no exceda de los 10 años.",
+                "b) Delitos castigados con penas privativas de libertad superiores a 5 años, o en caso de que el delito tuviera pena asignada de distinta naturaleza, que exceda de los 10 años.",
+                "c) Ninguno, únicamente conocen de los recur. de apelación frente a las resoluciones de las demás Audiencias.",
+                "d) Todas son falsas; las Audiencias Provinciales no ejercen esas competencias."
+            ],
+            correcta: "b"
+        },
+        {
+            id: "PP5",
+            texto: "5. En cuanto al proceso penal y, sin perjuicio de las especialidades propias de cada uno de los tipos de procesos y, a excepción del enjuiciamiento sobre delitos leves, en todos ellos existen dos fases diferenciadas entre sí, siendo estas:",
+            opciones: [
+                "a) La fase de incoación y la fase de ordenación, que da impulso a todo el proceso penal.",
+                "b) La fase de instrucción y la fase probatoria, propia de investigación de los hechos.",
+                "c) La fase de instrucción, propia de la investigación de los hechos y la fase de juicio oral, donde se adopta el fallo.",
+                "d) La fase prejudicial y la fase de iniciación, propia de la investigación de los hechos."
+            ],
+            correcta: "c"
+        },
+        {
+            id: "PP6",
+            texto: "6. Todos los que residan en territorio español, nacionales o extranjeros, que no se encuentren impedidos, tendrán la obligación de concurrir al llamamiento judicial para declarar cuanto supieren sobre lo que les fuere preguntado, siempre que se les cite con todas las formalidades exigidas por la ley. Esta afirmación sobre el testigo es:",
+            opciones: [
+                "a) Falsa",
+                "b) Verdadera",
+                "c) Verdadera, bajo multa de 200 a 5.000 euros.",
+                "d) Verdadera, bajo multa de 200 a 5.000 euros y, eventualmente la persecución por los delitos de obstrucción a la justicia y/o desobediencia grave."
+            ],
+            correcta: "d"   // NEGRITA en el documento
+        },
+        {
+            id: "PP7",
+            texto: "7. La prueba obtenida en la declaración prestada previa a la lectura de derechos:",
+            opciones: [
+                "a) Es válida siempre que de ella se obtengan datos que conduzcan al esclarecimiento de los hechos.",
+                "b) Es nula por vulnerar un derecho fundamental",
+                "c) Es válida ya que no precisa asistencia letrada en la declaración.",
+                "d) Es nula, salvo en la parte que interese al juzgado."
+            ],
+            correcta: "b"
+        },
+        {
+            id: "PP8",
+            texto: "8. El detenido puede renunciar a la asistencia letrada:",
+            opciones: [
+                "a) Exclusivamente en hechos tipificados como delitos contra la salud pública.",
+                "b) En las declaraciones que preste en sede policial por cualquier delito.",
+                "c) Exclusivamente en hechos tipificados como delitos contra la seguridad vial.",
+                "d) Todas las anteriores son correctas."
+            ],
+            correcta: "c"
+        },
+        {
+            id: "PP9",
+            texto: "9. De conformidad con lo establecido en el artículo 520.6 de la LeCrim, las diligencias en las que es preceptiva la asistencia letrada son:",
+            opciones: [
+                "a) Las de declaración, reconocimiento de que sea objeto y reconstrucción de hechos.",
+                "b) Las de declaración, reconocimiento fotográfico y declaración de testigos.",
+                "c) Las de declaración y cuantas se practiquen en la detención, incluidas las pruebas de alcoholemia.",
+                "d) Todas las anteriores son correctas."
+            ],
+            correcta: "a"   // NEGRITA EN DOC: opción A
+        },
+        {
+            id: "PP10",
+            texto: "10. En el procedimiento para el enjuiciamiento rápido de determinados delitos:",
+            opciones: [
+                "a) La policía judicial citará a los testigos e investigados para que comparezcan en el juzgado de guardia en el día y hora que se les indique.",
+                "b) Citará al denunciado, aunque no a los testigos, quienes en su caso serán citados por el juzgado.",
+                "c) Tratándose de un juicio rápido, solo será citado el denunciado.",
+                "d) Las respuestas a y b son correctas."
+            ],
+            correcta: "a"   // NEGRITA en el texto: opción A
+        },
+        {
+            id: "PP11",
+            texto: "11. El conocimiento y fallo de los juicios por delitos leves:",
+            opciones: [
+                "a) Corresponde al Juzgado de Instrucción",
+                "b) Corresponde al Juzgado de lo Penal.",
+                "c) Corresponde a la Audiencia Provincial",
+                "d) Corresponde al Tribunal Superior de Justicia."
+            ],
+            correcta: "a"
+        },
+        {
+            id: "PP12",
+            texto: "12. Cuando como consecuencia de la conducción con tasa de alcohol superior a 0,60 mg/l, se ocasionare un accidente en el que resultase fallecido el pasajero del vehículo:",
+            opciones: [
+                "a) El conductor del vehículo podría renunciar a la asistencia letrada al estar involucrado en un delito contra la seguridad vial.",
+                "b) Al conductor del vehículo se le podría tomar declaración, solo en presencia letrada, previa instrucción de sus derechos y siempre que no se haya acogido a su derecho a no declarar.",
+                "c) Al conductor debería citársele para juicio rápido.",
+                "d) Todas las anteriores son correctas."
+            ],
+            correcta: "b"
+        },
+        {
+            id: "PP13",
+            texto: "13. ¿Quién puede practicar la detención?",
+            opciones: [
+                "a) Casos del artículo 490 de la Lecrim.",
+                "b) Casos del artículo 492 de la Lecrim",
+                "c) A y B son correctas"
+            ],
+            correcta: "c"
+        },
+        {
+            id: "PP14",
+            texto: "14. El procedimiento de habeas corpus sirve:",
+            opciones: [
+                "a) Para comprobar la legalidad de la privación de libertad",
+                "b) Para poner en libertad a todo detenido",
+                "c) Para que se analice la legalidad de la detención efectuada por alguien distinto del juez",
+                "d) Para solicitar asistencia letrada"
+            ],
+            correcta: "c"   // NEGRITA en el doc: opción c)
+        },
+        {
+            id: "PP15",
+            texto: "15. El Juzgado de Paz tiene competencia objetiva en el orden jurisdiccional penal para conocer de:",
+            opciones: [
+                "a) Delitos leves cometidos fuera del término municipal sede del Juzgado de Instrucción.",
+                "b) Delitos leves de amenazas.",
+                "c) Delitos leves no asignados expresamente a otro órgano jurisdiccional.",
+                "d) Carece de competencia objetiva."
+            ],
+            correcta: "d"   // NEGRITA en el doc: d) Carece de competencia objetiva.
+        },
+        {
+            id: "PP16",
+            texto: "16. Entre los órganos jurisdiccionales penales, si atendemos a su competencia, la tienen atribuida para el enjuiciamiento de los delitos cuya pena no supere los 5 años de privación de libertad:",
+            opciones: [
+                "a) Los Juzgados de Instrucción",
+                "b) Los Juzgados de Violencia Penitenciaria",
+                "c) Los Juzgados de lo Penal",
+                "d) Ninguna es correcta."
+            ],
+            correcta: "c"   // NEGRITA en el doc: c) Los Juzgados de lo Penal
+        },
+        {
+            id: "PP17",
+            texto: "17. ¿Cuál de todos estos NO es un derecho de la víctima?",
+            opciones: [
+                "a) Derecho a ser informada",
+                "b) Derecho a que se condene al culpable",
+                "c) Derecho a la protección",
+                "d) Derecho a la reparación"
+            ],
+            correcta: "b"
+        },
+        {
+            id: "PP18",
+            texto: "18. En cuanto al proceso penal y, sin perjuicio de las especialidades propias de cada uno de los tipos de procesos y, a excepción del enjuiciamiento sobre delitos leves, en todos ellos existen dos fases diferenciadas entre sí, siendo estas:",
+            opciones: [
+                "a) La fase de incoación y la fase de ordenación, que da impulso a todo el proceso penal.",
+                "b) La fase de instrucción y la fase probatoria, propia de investigación de los hechos.",
+                "c) La fase de instrucción, propia de la investigación de los hechos y la fase de juicio ORAL, donde se adopta el fallo.",
+                "d) La fase prejudicial y la fase de iniciación, propia de la investigación de los hechos."
+            ],
+            correcta: "c"
+        },
+        {
+            id: "PP19",
+            texto: "19. Corresponde al juez de menores:",
+            opciones: [
+                "a) la instrucción de hechos presuntamente delictivos cometidos por los menores",
+                "b) La instrucción de hechos en el cual la víctima es un menor",
+                "c) El enjuic. de delitos cometidos contra los menores y cuya instrucción ha realizado el Juez de Instrucción",
+                "d) El enjuiciamiento de los hechos cometidos por los mayores de 14 años y los menores de 18 años por la comisión de hechos tipificados como delito."
+            ],
+            correcta: "d"
+        },
+        {
+            id: "PP20",
+            texto: "20. Como regla general rige el principio de publicidad en el proceso penal, pero cabe la posibilidad como excepción a esta, el secreto de las actuaciones en:",
+            opciones: [
+                "a) En la fase de instrucción",
+                "b) En la fase de ejecución",
+                "c) El secreto de las actuaciones está taxativamente prohibido por la LeCrim",
+                "d) En la fase de juicio oral."
+            ],
+            correcta: "a"
+        },
+        {
+            id: "PP21",
+            texto: "21. Indique la afirmación correcta en relación con los Juzgados de Vigilancia Penitenciaria:",
+            opciones: [
+                "a) En cada provincia, y dentro del orden jurisdiccional penal, habrá uno o varios Juzgados de Vigilancia Penitenciaria.",
+                "b) También podrán crearse Juzgados de Vigilancia Penitenciaria cuya jurisdicción no se extienda a toda la provincia.",
+                "c) Podrá establecerse Juzgados de Vigilancia Penitenciaria que extiendan su jurisdicción a dos o más provincias de la misma comunidad autónoma.",
+                "d) Todas las respuestas que se facilitan son correctas según la Ley Orgánica del Poder Judicial."
+            ],
+            correcta: "d"
+        },
+        {
+            id: "PP22",
+            texto: "22. ¿Cuál de estos delitos no corresponde al Tribunal del Jurado?",
+            opciones: [
+                "a) El homicidio",
+                "b) La omisión del deber de socorro",
+                "c) La malversación",
+                "d) Todas las anteriores son delitos que corresponden según la Ley Orgánica 5/1995, de 22 de mayo del Tribunal del Jurado al mismo."
+            ],
+            correcta: "d"   // NEGRITA: opción D
+        },
+        {
+            id: "PP23",
+            texto: "23. La Sala de lo Penal del Tribunal Supremo es:",
+            opciones: [
+                "a) La Sala Primera",
+                "b) La Sala Segunda",
+                "c) La Sala Tercera",
+                "d) La Sala Cuarta"
+            ],
+            correcta: "b"
+        },
+        {
+            id: "PP24",
+            texto: "24. La competencia territorial en aquellos delitos que debiera conocer los Juzgados de Violencia sobre la Mujer, se determina:",
+            opciones: [
+                "a) Por el lugar de residencia del investigado",
+                "b) Por el lugar de domicilio de la víctima",
+                "c) Por el lugar de comisión del delito",
+                "d) Por el lugar del domicilio común de víctima y agresor"
+            ],
+            correcta: "b"
+        },
+        {
+            id: "PP25",
+            texto: "25. Momento procesal de adopción para realizar diligencias de investigación:",
+            opciones: [
+                "a) Fase de juicio oral",
+                "b) Fase de recursos",
+                "c) Fase de instrucción para conseguir indicios para abrir la fase oral.",
+                "d) Fase de ejecución"
+            ],
+            correcta: "c"
+        }
+    ];
+
+    // -------------------------------
+    //  LÓGICA DE LA APLICACIÓN
+    // -------------------------------
+    const totalPreg = preguntas.length;
+    let respuestasUsuario = {};
+
+    // Inicializa respuestas a null
+    function inicializarRespuestas() {
+        preguntas.forEach(p => respuestasUsuario[p.id] = null);
+    }
+    inicializarRespuestas();
+
+    // Renderiza todas las preguntas en el DOM
+    function renderPreguntas() {
+        const contenedor = document.getElementById('listaPreguntas');
+        contenedor.innerHTML = '';
+
+        preguntas.forEach((p, idx) => {
+            const divQ = document.createElement('div');
+            divQ.className = 'question-box';
+
+            // Cabecera con número
+            const header = document.createElement('div');
+            header.className = 'q-header';
+            header.innerHTML = `<span class="q-num">${idx+1}</span>
+                                <span class="q-text">${p.texto}</span>`;
+            divQ.appendChild(header);
+
+            // Opciones
+            const opcionesDiv = document.createElement('div');
+            opcionesDiv.className = 'opciones';
+
+            p.opciones.forEach((opt, optIndex) => {
+                const letra = String.fromCharCode(97 + optIndex); // a,b,c,d
+                const optDiv = document.createElement('div');
+                optDiv.className = 'opcion';
+                optDiv.id = `opc-${p.id}-${letra}`;
+
+                const label = document.createElement('label');
+                label.style.display = 'flex';
+                label.style.width = '100%';
+                label.style.alignItems = 'flex-start';
+
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = p.id;
+                radio.value = letra;
+                radio.dataset.preguntaId = p.id;
+
+                const spanOpt = document.createElement('span');
+                spanOpt.className = 'option-text';
+                spanOpt.innerText = opt;
+
+                label.appendChild(radio);
+                label.appendChild(spanOpt);
+                optDiv.appendChild(label);
+                opcionesDiv.appendChild(optDiv);
+            });
+            divQ.appendChild(opcionesDiv);
+            contenedor.appendChild(divQ);
+        });
+    }
+
+    // Actualiza barra de progreso
+    function actualizarProgreso() {
+        let contestadas = Object.values(respuestasUsuario).filter(r => r !== null).length;
+        let porcent = (contestadas / totalPreg) * 100;
+        document.getElementById('respondidas').innerText = contestadas;
+        document.getElementById('porcentaje').innerText = Math.round(porcent) + '%';
+        document.getElementById('barraProgreso').style.width = porcent + '%';
+    }
+
+    // Escucha cambios en los radios
+    function escucharRadios() {
+        document.addEventListener('change', function(e) {
+            if (e.target.type === 'radio') {
+                const pregId = e.target.dataset.preguntaId;
+                const valor = e.target.value;
+                respuestasUsuario[pregId] = valor;
+
+                // Quitar clase 'selected' de todas las opciones de esta pregunta
+                document.querySelectorAll(`input[name="${pregId}"]`).forEach(input => {
+                    const padre = input.closest('.opcion');
+                    if (padre) padre.classList.remove('selected');
+                });
+                // Añadir clase a la opción seleccionada
+                const opcionSel = e.target.closest('.opcion');
+                if (opcionSel) opcionSel.classList.add('selected');
+
+                actualizarProgreso();
+            }
+        });
+    }
+
+    // Corregir: calcula aciertos
+    function corregirExamen() {
+        let aciertos = 0, fallos = 0, nulas = 0;
+        preguntas.forEach(p => {
+            const userResp = respuestasUsuario[p.id];
+            if (!userResp) nulas++;
+            else if (userResp === p.correcta) aciertos++;
+            else fallos++;
+        });
+        return { aciertos, fallos, nulas };
+    }
+
+    // Muestra resultados y revisión detallada
+    function mostrarResultados() {
+        const res = corregirExamen();
+        document.getElementById('aciertosNum').innerText = res.aciertos;
+        document.getElementById('panelResultados').style.display = 'block';
+
+        let htmlRevision = '<h3 style="margin-bottom:16px;color:#0a3144;">📋 REVISIÓN DETALLADA</h3>';
+        preguntas.forEach((p, idx) => {
+            const user = respuestasUsuario[p.id];
+            const esCorrecto = user === p.correcta;
+            let claseEstado = 'review-unanswered';
+            let textoEstado = '⏳ Sin responder';
+            if (user) {
+                if (esCorrecto) { claseEstado = 'review-correct'; textoEstado = '✅ Correcta'; }
+                else { claseEstado = 'review-incorrect'; textoEstado = '❌ Incorrecta'; }
+            }
+            // texto de la respuesta correcta
+            const idxCorrecta = p.correcta.charCodeAt(0) - 97;
+            const textCorrecto = p.opciones[idxCorrecta] || '';
+
+            // texto del usuario
+            let textUsuario = 'No respondida';
+            if (user) {
+                const idxUser = user.charCodeAt(0) - 97;
+                textUsuario = p.opciones[idxUser] || user;
+            }
+
+            htmlRevision += `<div class="review-item ${claseEstado}">
+                <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap;">
+                    <strong style="font-size:1.05rem;">${idx+1}. ${p.texto}</strong>
+                    <span style="font-weight:700;">${textoEstado}</span>
+                </div>
+                <div style="margin-top:12px; padding-left:6px;">
+                    <div><span style="font-weight:600;">Tu respuesta:</span> ${textUsuario}</div>
+                    <div><span style="font-weight:600; color:#0e4b6b;">Correcta:</span> ${textCorrecto}</div>
+                </div>
+            </div>`;
+        });
+        document.getElementById('revisionHTML').innerHTML = htmlRevision;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Reiniciar todo
+    function reiniciarExamen() {
+        inicializarRespuestas();
+        document.querySelectorAll('input[type="radio"]').forEach(r => {
+            r.checked = false;
+            const optPadre = r.closest('.opcion');
+            if (optPadre) optPadre.classList.remove('selected');
+        });
+        document.getElementById('panelResultados').style.display = 'none';
+        actualizarProgreso();
+    }
+
+    // Modo revisión (ver respuestas correctas marcadas)
+    function modoRevision() {
+        mostrarResultados();
+    }
+
+    // INICIALIZAR
+    function iniciarApp() {
+        renderPreguntas();
+        escucharRadios();
+        actualizarProgreso();
+
+        document.getElementById('btnCorregir').addEventListener('click', mostrarResultados);
+        document.getElementById('btnReiniciar').addEventListener('click', reiniciarExamen);
+        document.getElementById('btnRevisar').addEventListener('click', modoRevision);
+    }
+
+    window.addEventListener('DOMContentLoaded', iniciarApp);
+</script>
+</body>
+</html>
